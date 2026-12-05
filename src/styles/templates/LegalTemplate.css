@@ -1,21 +1,12 @@
 /* Estilos para LegalTemplate: páginas de texto legal */
-.legal-template {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 16px 48px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
 .legal-content {
     max-width: 820px;
     width: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 32px;
-    padding: 16px 0 32px;
+    gap: 24px;
+    padding: 8px 0 24px;
 }
 
 .legal-section {
@@ -29,15 +20,25 @@
 }
 
 .legal-section-title {
-    font-size: 1.2rem;
+    font-size: clamp(1.05rem, 2.5vw, 1.2rem);
     font-weight: 700;
     color: var(--color-gold, #afa124);
     margin: 0;
 }
 
 .legal-section-text {
-    font-size: 0.97rem;
-    line-height: 1.75;
+    font-size: 0.96rem;
+    line-height: 1.7;
     color: #c0c0c0;
     margin: 0;
+}
+
+@media (max-width: 480px) {
+    .legal-content {
+        gap: 16px;
+    }
+
+    .legal-section {
+        padding: 16px;
+    }
 }

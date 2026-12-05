@@ -1,33 +1,27 @@
-/* Estilos para HomeTemplate */
-.home {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 16px 48px;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-}
-
-/* Tamaño y posición del logo central dentro de esta página */
+/* Estilos para HomeTemplate y tipografía principal compartida */
 .logo {
     display: block;
     margin: 0 auto;
-    width: 300px;
+    width: min(300px, 72vw);
     max-width: 100%;
     object-fit: contain;
 }
 
 .titulo-principal {
-    font-size: 2.25rem;
+    font-size: clamp(1.45rem, 3.8vw, 2.25rem);
     font-weight: 700;
+    line-height: 1.25;
     text-align: center;
-    margin: 16px 0 8px;
+    margin: 12px 0 6px;
     color: var(--color-gold, #afa124);
+    word-break: break-word;
 }
 
 .subtitulo {
-    font-size: 1.1rem;
+    font-size: clamp(0.92rem, 2.2vw, 1.1rem);
+    line-height: 1.5;
     text-align: center;
     color: #a0a0a0;
-    margin: 0 0 20px;
+    max-width: 720px;
+    margin: 0 auto 16px;
 }

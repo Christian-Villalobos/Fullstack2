@@ -4,20 +4,33 @@ button {
     border: none;
     border-radius: 6px;
     cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: filter 0.2s, opacity 0.2s, transform 0.1s;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* Variantes de color (se eligen con className) */
-.btn-gold  { 
-    background-color: var(--color-gold, #afa124); 
+.btn-gold {
+    background-color: var(--color-gold, #afa124);
     color: #111111;
 }
 
-.btn-white { 
-    background-color: var(--color-cyan, #3ca8ac); 
+.btn-white {
+    background-color: var(--color-cyan, #3ca8ac);
     color: #ffffff;
 }
 
-/* NUEVO: rojo para acciones de borrar */
+/* Rojo para acciones de borrar */
 .btn-danger {
     background-color: #b03a3a;
     color: #ffffff;

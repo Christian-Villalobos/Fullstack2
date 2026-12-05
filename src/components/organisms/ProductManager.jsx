@@ -83,7 +83,7 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
   };
 
   return (
-    <div className="bg-[#181614] border border-[#a37938]/40 p-6 rounded-lg shadow-lg mt-8 text-left">
+    <div className="admin-panel-card" style={{ marginTop: 0 }}>
       <Text variant="h2" className="text-xl text-[#f3caa1] font-bold mb-2">
         📦 Gestión de Productos (Tienda)
       </Text>
@@ -98,7 +98,7 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
       )}
 
       {/* Formulario para agregar producto */}
-      <form onSubmit={handleSubmit} className="mb-8 bg-[#12100e] p-5 rounded border border-[#524434]/50">
+      <form onSubmit={handleSubmit} className="mb-8 bg-[#12100e] p-4 sm:p-5 rounded border border-[#524434]/50">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-xs text-[#ceaa7b] mb-1 font-semibold">Nombre del Objeto</label>
@@ -108,7 +108,7 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej. Ancient Orb"
               required
-              className="w-full bg-[#181614] border border-[#524434] text-white p-2 rounded text-sm outline-none focus:border-[#a37938]"
+              className="w-full bg-[#181614] border border-[#524434] text-white p-2.5 rounded text-base sm:text-sm outline-none focus:border-[#a37938]"
             />
           </div>
 
@@ -120,7 +120,7 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
               onChange={(e) => setPrice(e.target.value)}
               placeholder="Ej. 1.25 o $1.25 USD"
               required
-              className="w-full bg-[#181614] border border-[#524434] text-white p-2 rounded text-sm outline-none focus:border-[#a37938]"
+              className="w-full bg-[#181614] border border-[#524434] text-white p-2.5 rounded text-base sm:text-sm outline-none focus:border-[#a37938]"
             />
           </div>
         </div>
@@ -128,7 +128,7 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
         {/* Selector de modo de imagen */}
         <div className="mb-4">
           <label className="block text-xs text-[#ceaa7b] mb-2 font-semibold">Origen de la Imagen</label>
-          <div className="flex gap-4 text-sm text-white mb-3">
+          <div className="flex flex-wrap gap-3 sm:gap-4 text-sm text-white mb-3">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
@@ -152,12 +152,12 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
           </div>
 
           {imageMode === 'upload' ? (
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
-                className="block text-xs text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#a37938] file:text-black hover:file:bg-[#ceaa7b] cursor-pointer"
+                className="block w-full sm:w-auto max-w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#a37938] file:text-black hover:file:bg-[#ceaa7b] cursor-pointer"
               />
               {imagePreview && (
                 <div className="flex items-center gap-2">
@@ -171,11 +171,11 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <select
                 value={selectedPreset}
                 onChange={(e) => setSelectedPreset(e.target.value)}
-                className="bg-[#181614] border border-[#524434] text-white p-2 rounded text-sm outline-none focus:border-[#a37938]"
+                className="bg-[#181614] border border-[#524434] text-white p-2.5 rounded text-base sm:text-sm outline-none focus:border-[#a37938] w-full sm:w-auto"
               >
                 {availablePresets.map(img => (
                   <option key={img.src} value={img.src}>{img.label}</option>
@@ -191,15 +191,15 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
         </div>
 
         <div className="pt-2">
-          <Button type="submit" className="btn-gold text-sm px-6" disabled={isUploading}>
+          <Button type="submit" className="btn-gold text-sm px-6 w-full sm:w-auto" disabled={isUploading}>
             {isUploading ? 'Subiendo imagen...' : '+ Agregar a Tienda'}
           </Button>
         </div>
       </form>
 
       {/* Tabla de productos actuales */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm border-collapse">
+      <div className="table-scroll-wrapper">
+        <table className="responsive-table w-full text-left text-sm border-collapse">
           <thead>
             <tr className="border-b border-[#524434] text-[#ceaa7b]">
               <th className="pb-3 px-2">Vista previa</th>
@@ -212,12 +212,12 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
           <tbody>
             {products.map((item) => (
               <tr key={item.name} className="border-b border-[#524434]/40 hover:bg-[#201d19]">
-                <td className="py-2 px-2">
+                <td data-label="Vista previa" className="py-2 px-2">
                   <img src={item.src} alt={item.alt || item.name} className="w-10 h-10 object-contain rounded bg-[#0d0c0b] p-1 border border-[#332b21]" />
                 </td>
-                <td className="py-2 px-2 font-medium text-white">{item.name}</td>
-                <td className="py-2 px-2 text-[#e5c285]">{item.price}</td>
-                <td className="py-2 px-2 text-gray-300">
+                <td data-label="Nombre" className="py-2 px-2 font-medium text-white">{item.name}</td>
+                <td data-label="Precio" className="py-2 px-2 text-[#e5c285]">{item.price}</td>
+                <td data-label="Stock" className="py-2 px-2 text-gray-300">
                   <div className="flex items-center gap-2">
                     <span>{item.stock ?? 100}</span>
                     {onUpdateStock && item.id && (
@@ -229,7 +229,7 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
                             onUpdateStock(item.id, parseInt(val, 10));
                           }
                         }}
-                        className="text-xs text-[#ceaa7b] hover:underline"
+                        className="text-xs text-[#ceaa7b] hover:underline p-1"
                         title="Editar stock"
                       >
                         ✏️
@@ -237,7 +237,7 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
                     )}
                   </div>
                 </td>
-                <td className="py-2 px-2 text-right">
+                <td data-label="Acción" className="py-2 px-2 text-right cell-actions">
                   <Button
                     className="btn-danger text-xs py-1 px-3"
                     onClick={() => onDeleteProduct(item.name)}
