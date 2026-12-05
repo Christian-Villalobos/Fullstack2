@@ -1,9 +1,4 @@
-/* CartTemplate: layout base para la página del carrito */
+/* CartTemplate: hereda el contenedor responsivo de global.css */
 .cart-template {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 16px 48px;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
+    width: 100%;
 }

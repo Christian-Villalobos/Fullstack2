@@ -1,6 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { LoginPage } from '../../pages/LoginPage';
-import { registerUser } from '../../services/auth';
+import { api } from '../../services/api';
 
 describe('LoginPage', () => {
   beforeEach(() => {
@@ -8,28 +8,37 @@ describe('LoginPage', () => {
     window.location.hash = '';
   });
 
-  it('con credenciales correctas da la bienvenida y va al perfil', () => {
-    registerUser({ name: 'Ana', email: 'ana@mail.com', password: '123' });
-    spyOn(window, 'alert');
+  it('con credenciales correctas da la bienvenida y va al perfil', async () => {
+    spyOn(api, 'request').and.resolveTo({
+      data: { id: 1, name: 'Ana', email: 'ana@mail.com', role: 'ROLE_USER' },
+    });
+    const alertSpy = spyOn(window, 'alert');
     render(<LoginPage navbar={{}} />);
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@mail.com' } });
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: '123' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    fireEvent.submit(screen.getByRole('button', { name: 'Iniciar sesión' }).closest('form'));
 
-    expect(window.alert).toHaveBeenCalledWith('¡Bienvenido Ana!');
+    await waitFor(() => {
+      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+    });
+    expect(alertSpy).toHaveBeenCalledWith('¡Bienvenido Ana!');
     expect(window.location.hash).toBe('#perfil');
   });
 
-  it('con credenciales incorrectas avisa y no navega', () => {
-    spyOn(window, 'alert');
+  it('con credenciales incorrectas avisa y no navega', async () => {
+    spyOn(api, 'request').and.rejectWith(new Error('Correo o contraseña incorrectos.'));
+    const alertSpy = spyOn(window, 'alert');
     render(<LoginPage navbar={{}} />);
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'x@mail.com' } });
     fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'mala' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    fireEvent.submit(screen.getByRole('button', { name: 'Iniciar sesión' }).closest('form'));
 
-    expect(window.alert).toHaveBeenCalledWith('Correo o contraseña incorrectos.');
+    await waitFor(() => {
+      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+    });
+    expect(alertSpy).toHaveBeenCalledWith('Correo o contraseña incorrectos.');
     expect(window.location.hash).not.toBe('#perfil');
   });
 });

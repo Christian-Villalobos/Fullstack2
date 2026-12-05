@@ -48,8 +48,8 @@ export function EditProfileTemplate({
     <div className="profile-template">
       {navbar && <div className="nav-container">{navbar}</div>}
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-6">
+      <div className="page-content-wrapper">
+        <div className="page-header-row">
           <div>
             <Text variant="h1" className="titulo-principal">Configuración de Cuenta</Text>
             <Text variant="p" className="subtitulo">Modifica tus datos personales y gestiona tu contraseña</Text>
@@ -62,9 +62,9 @@ export function EditProfileTemplate({
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="edit-profile-grid">
           {/* Bloque 1: Modificar Información Personal */}
-          <div className="bg-[#181614] border border-[#a37938]/40 p-6 rounded-lg shadow-lg">
+          <div className="edit-profile-card">
             <Text variant="h2" className="text-xl text-[#f3caa1] font-bold mb-4">
               👤 Datos del Perfil
             </Text>
@@ -84,7 +84,7 @@ export function EditProfileTemplate({
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Tu nombre o IGN"
                   required
-                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2 rounded focus:border-[#a37938] outline-none"
+                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2.5 rounded text-base focus:border-[#a37938] outline-none"
                 />
               </div>
 
@@ -94,7 +94,7 @@ export function EditProfileTemplate({
                   type="email"
                   value={email}
                   disabled
-                  className="w-full bg-[#100e0d]/50 border border-[#524434] text-gray-400 p-2 rounded cursor-not-allowed outline-none"
+                  className="w-full bg-[#100e0d]/50 border border-[#524434] text-gray-400 p-2.5 rounded text-base cursor-not-allowed outline-none"
                 />
               </div>
 
@@ -105,7 +105,7 @@ export function EditProfileTemplate({
           </div>
 
           {/* Bloque 2: Cambiar Contraseña */}
-          <div className="bg-[#181614] border border-[#a37938]/40 p-6 rounded-lg shadow-lg">
+          <div className="edit-profile-card">
             <Text variant="h2" className="text-xl text-[#f3caa1] font-bold mb-4">
               🔒 Seguridad & Contraseña
             </Text>
@@ -125,7 +125,7 @@ export function EditProfileTemplate({
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2 rounded focus:border-[#a37938] outline-none"
+                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2.5 rounded text-base focus:border-[#a37938] outline-none"
                 />
               </div>
 
@@ -137,7 +137,7 @@ export function EditProfileTemplate({
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2 rounded focus:border-[#a37938] outline-none"
+                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2.5 rounded text-base focus:border-[#a37938] outline-none"
                 />
               </div>
 
@@ -149,7 +149,7 @@ export function EditProfileTemplate({
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2 rounded focus:border-[#a37938] outline-none"
+                  className="w-full bg-[#100e0d] border border-[#524434] text-white p-2.5 rounded text-base focus:border-[#a37938] outline-none"
                 />
               </div>
 

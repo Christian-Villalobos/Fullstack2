@@ -18,7 +18,7 @@ const STATUS_CONFIG = {
 
 export function ContactRequestList({ messages = [], onToggleStatus, onDeleteMessage }) {
   return (
-    <div className="bg-[#181614] border border-[#a37938]/40 p-6 rounded-lg shadow-lg mt-8 text-left">
+    <div className="admin-panel-card" style={{ marginTop: 0 }}>
       <div className="flex justify-between items-center mb-4">
         <div>
           <Text variant="h2" className="text-xl text-[#f3caa1] font-bold">
@@ -33,8 +33,8 @@ export function ContactRequestList({ messages = [], onToggleStatus, onDeleteMess
       {messages.length === 0 ? (
         <p className="text-gray-500 italic py-4">No hay mensajes o consultas pendientes.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse">
+        <div className="table-scroll-wrapper">
+          <table className="responsive-table w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-[#524434] text-[#ceaa7b]">
                 <th className="pb-3 px-2">Fecha</th>
@@ -47,16 +47,22 @@ export function ContactRequestList({ messages = [], onToggleStatus, onDeleteMess
             <tbody>
               {messages.map((msg) => (
                 <tr key={msg.id} className="border-b border-[#524434]/40 hover:bg-[#201d19]">
-                  <td className="py-3 px-2 text-xs text-gray-400 whitespace-nowrap">{msg.createdAt}</td>
-                  <td className="py-3 px-2">
-                    <div className="font-semibold text-white">{msg.name}</div>
-                    <div className="text-xs text-gray-400">{msg.email}</div>
+                  <td data-label="Fecha" className="py-3 px-2 text-xs text-gray-400 whitespace-nowrap">
+                    {msg.createdAt}
                   </td>
-                  <td className="py-3 px-2 max-w-xs">
-                    <div className="font-medium text-[#f3caa1]">{msg.subject}</div>
-                    <div className="text-xs text-gray-300 truncate">{msg.message}</div>
+                  <td data-label="Remitente" className="py-3 px-2">
+                    <div>
+                      <div className="font-semibold text-white">{msg.name}</div>
+                      <div className="text-xs text-gray-400">{msg.email}</div>
+                    </div>
                   </td>
-                  <td className="py-3 px-2">
+                  <td data-label="Asunto / Mensaje" className="py-3 px-2 max-w-xs cell-stack">
+                    <div>
+                      <div className="font-medium text-[#f3caa1]">{msg.subject}</div>
+                      <div className="text-xs text-gray-300 break-words">{msg.message}</div>
+                    </div>
+                  </td>
+                  <td data-label="Estado" className="py-3 px-2">
                     {(() => {
                       const badge = STATUS_CONFIG[msg.status] || {
                         label: msg.status,
@@ -65,7 +71,7 @@ export function ContactRequestList({ messages = [], onToggleStatus, onDeleteMess
                       return (
                         <span
                           onClick={() => onToggleStatus(msg.id)}
-                          className={`cursor-pointer inline-block px-2 py-0.5 rounded text-xs font-semibold ${badge.className}`}
+                          className={`cursor-pointer inline-block px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${badge.className}`}
                           title="Clic para cambiar estado"
                         >
                           {badge.label} ↺
@@ -73,7 +79,7 @@ export function ContactRequestList({ messages = [], onToggleStatus, onDeleteMess
                       );
                     })()}
                   </td>
-                  <td className="py-3 px-2 text-right whitespace-nowrap">
+                  <td data-label="Acciones" className="py-3 px-2 text-right whitespace-nowrap cell-actions">
                     <Button
                       className="btn-danger text-xs py-1 px-3"
                       onClick={() => onDeleteMessage(msg.id)}

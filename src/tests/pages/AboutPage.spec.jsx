@@ -10,9 +10,9 @@ describe('AboutPage', () => {
   it('muestra la sección del equipo con sus tres integrantes', () => {
     render(<AboutPage navbar={{}} />);
     expect(screen.getByText('Nuestro Equipo de Exiliados')).toBeTruthy();
-    expect(screen.getByText('AI Abuser')).toBeTruthy();
-    expect(screen.getByText('Elvio Lado')).toBeTruthy();
-    expect(screen.getByText('Peruvian Machine')).toBeTruthy();
+    expect(screen.getByText('Cristian')).toBeTruthy();
+    expect(screen.getByText('Christian')).toBeTruthy();
+    expect(screen.getByText('Benjamin Netanyahu')).toBeTruthy();
   });
 
   it('muestra 2 imágenes de introducción + 3 del equipo', () => {

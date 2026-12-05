@@ -16,8 +16,8 @@ export function ManageProductsTemplate({
     <div className="manage-products-template">
       {navbar && <Navbar {...navbar} />}
 
-      <div className="max-w-5xl mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-6">
+      <div className="page-content-wrapper">
+        <div className="page-header-row">
           <Texts
             texts={[
               { variant: "h1", content: "Administración de Productos", className: "titulo-principal" },

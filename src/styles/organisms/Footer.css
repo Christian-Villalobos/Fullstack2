@@ -1,31 +1,32 @@
-/* Footer: enlaces y texto centrados, con una línea que lo separa del contenido */
+/* Footer: enlaces y texto centrados al final de la página */
 .footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 90;
     background-color: var(--color-fondo);
     margin-top: auto;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    text-align: center;
     gap: 12px;
-    padding: 16px 28px;
+    padding: 20px 16px 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Lista de enlaces en fila (igual que en el Navbar) */
+/* Lista de enlaces en fila */
 .footer ul {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     list-style: none;
     margin: 0;
     padding: 0;
-    gap: 20px;
+    gap: 12px 20px;
 }
 
 .footer a {
     color: var(--color-texto);
     text-decoration: none;
+    font-size: 0.92rem;
     transition: color 0.2s;
 }
 
@@ -36,19 +37,22 @@
 /* Texto de derechos reservados: más pequeño y gris */
 .footer p {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
     color: #a0a0a0;
 }
 
 @media (max-width: 768px) {
     .footer {
-        text-align: center;
-        padding: 24px 16px;
+        padding: 18px 8px 4px;
+        gap: 10px;
     }
 
     .footer ul {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px;
+        gap: 10px 14px;
+    }
+
+    .footer p {
+        font-size: 0.8rem;
     }
 }

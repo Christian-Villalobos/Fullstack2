@@ -12,6 +12,8 @@
 
 html, body, #root {
     min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
 }
 
 /* Estilo base de toda la página */
@@ -22,15 +24,184 @@ body {
     overflow-x: hidden;
 }
 
-/* Todos los templates ocupan al menos el 100% de la ventana para empujar el footer */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Todos los templates ocupan el alto completo y mantienen un ancho consistente */
 .home,
 .about-template,
 .cart-template,
 .contact-template,
 .legal-template,
 .login,
-.register {
+.register,
+.profile-template,
+.manage-products-template {
     min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px 48px;
     display: flex;
     flex-direction: column;
+    gap: 24px;
+}
+
+.nav-container {
+    width: 100%;
+}
+
+.footer-container {
+    width: 100%;
+    margin-top: auto;
+}
+
+/* Contenedor interno de páginas (Perfil, Editar Perfil, Gestión de Productos) */
+.page-content-wrapper {
+    width: 100%;
+    max-width: 1024px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 16px 0 24px;
+}
+
+.page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.page-header-row .titulo-principal,
+.page-header-row .subtitulo {
+    text-align: left;
+    margin: 0;
+}
+
+.page-header-row .subtitulo {
+    margin-top: 6px;
+}
+
+/* Tablas responsivas: tabla completa en PC, tarjetas apiladas en móvil */
+.table-scroll-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+@media (max-width: 768px) {
+    .home,
+    .about-template,
+    .cart-template,
+    .contact-template,
+    .legal-template,
+    .login,
+    .register,
+    .profile-template,
+    .manage-products-template {
+        padding: 0 12px 32px;
+        gap: 18px;
+    }
+
+    .page-content-wrapper {
+        padding: 8px 0 16px;
+    }
+
+    .page-header-row {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 12px;
+    }
+
+    .page-header-row .titulo-principal,
+    .page-header-row .subtitulo {
+        text-align: center;
+    }
+
+    .page-header-row > button {
+        align-self: center;
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .responsive-table,
+    .responsive-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .responsive-table thead {
+        display: none;
+    }
+
+    .responsive-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .responsive-table tr {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(163, 121, 56, 0.35);
+        border-radius: 8px;
+    }
+
+    .responsive-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        text-align: right;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        white-space: normal !important;
+        max-width: 100% !important;
+    }
+
+    .responsive-table td:last-child {
+        border-bottom: none;
+        padding-bottom: 0 !important;
+    }
+
+    .responsive-table td[data-label]::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #ceaa7b;
+        text-align: left;
+        flex-shrink: 0;
+    }
+
+    .responsive-table td.cell-stack {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        gap: 4px;
+    }
+
+    .responsive-table td.cell-actions {
+        padding-top: 10px !important;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
 }

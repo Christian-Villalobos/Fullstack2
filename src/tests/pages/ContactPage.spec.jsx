@@ -1,5 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ContactPage } from '../../pages/ContactPage';
+import { api } from '../../services/api';
 
 describe('ContactPage', () => {
   it('muestra el título, las tarjetas y los campos del formulario', () => {
@@ -15,26 +16,32 @@ describe('ContactPage', () => {
     expect(screen.getByLabelText('Mensaje')).toBeTruthy();
   });
 
-  it('al enviar agradece usando el nombre escrito', () => {
-    spyOn(window, 'alert');
+  it('al enviar envía el mensaje al servidor y avisa al usuario', async () => {
+    spyOn(api, 'request').and.resolveTo({ data: { id: 1 } });
+    const alertSpy = spyOn(window, 'alert');
     render(<ContactPage navbar={{}} />);
 
     fireEvent.change(screen.getByLabelText('Nombre o IGN (In-Game Name)'), { target: { value: 'Ana' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar Mensaje' }));
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@mail.com' } });
+    fireEvent.change(screen.getByLabelText('Asunto'), { target: { value: 'Consulta' } });
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Necesito ayuda con mi orden.' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Enviar Mensaje' }).closest('form'));
 
-    expect(window.alert).toHaveBeenCalledWith(
-      '¡Gracias por contactarnos, Ana! Tu mensaje ha sido enviado correctamente.'
-    );
+    await waitFor(() => {
+      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+    });
+    expect(alertSpy).toHaveBeenCalledWith('¡Mensaje enviado con éxito al servidor!');
   });
 
-  it('si no hay nombre, usa "exiliado"', () => {
-    spyOn(window, 'alert');
+  it('si el nombre es muy corto, muestra validación', async () => {
+    const alertSpy = spyOn(window, 'alert');
     render(<ContactPage navbar={{}} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar Mensaje' }));
+    fireEvent.submit(screen.getByRole('button', { name: 'Enviar Mensaje' }).closest('form'));
 
-    expect(window.alert).toHaveBeenCalledWith(
-      '¡Gracias por contactarnos, exiliado! Tu mensaje ha sido enviado correctamente.'
-    );
+    await waitFor(() => {
+      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+    });
+    expect(alertSpy).toHaveBeenCalledWith('El nombre debe tener al menos 2 caracteres.');
   });
 });

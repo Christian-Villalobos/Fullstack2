@@ -28,16 +28,16 @@ export function ProfileTemplate({
             {/* 1. Barra superior */}
             <Navbar {...navbar} />
 
-            <div className="max-w-5xl mx-auto px-4 py-6">
+            <div className="page-content-wrapper">
                 {/* 2. Título y subtítulo */}
                 {titles && <Texts texts={titles} />}
 
                 {/* 3. Tarjeta con los datos del usuario */}
-                <div className="flex flex-col items-center">
+                <div className="profile-header-block">
                     <ProfileCard user={user} />
 
                     {/* Botones de acción según rol */}
-                    <div className="mt-4 mb-6 flex flex-wrap gap-4 justify-center">
+                    <div className="profile-actions">
                         <Button
                             className="btn-gold text-sm shadow-md"
                             onClick={() => { window.location.hash = '#editar-perfil'; }}
@@ -66,7 +66,7 @@ export function ProfileTemplate({
 
                 {/* 5. SECCIÓN EXCLUSIVA DE ADMINISTRADOR */}
                 {isAdmin && (
-                    <div className="flex flex-col gap-6 mt-6">
+                    <div className="profile-admin-sections">
                         {/* Tabla de usuarios */}
                         <UserList users={users} onDelete={onDeleteUser} />
 

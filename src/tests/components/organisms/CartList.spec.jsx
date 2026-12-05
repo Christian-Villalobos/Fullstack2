@@ -28,13 +28,11 @@ describe('CartList', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it('"Finalizar compra" avisa y vacía el carrito', () => {
-    spyOn(window, 'alert');
-    const onClear = jasmine.createSpy('onClear');
-    render(<CartList cart={cartConUnItem} onClear={onClear} />);
+  it('"Finalizar compra" ejecuta onCheckout', () => {
+    const onCheckout = jasmine.createSpy('onCheckout').and.returnValue(Promise.resolve());
+    render(<CartList cart={cartConUnItem} onCheckout={onCheckout} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Finalizar compra' }));
-    expect(window.alert).toHaveBeenCalled();
-    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onCheckout).toHaveBeenCalledTimes(1);
   });
 });
