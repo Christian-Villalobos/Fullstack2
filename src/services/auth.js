@@ -124,7 +124,12 @@ export async function updateProfile(user, { name = '' }) {
       body: JSON.stringify({ name: cleanName }),
     });
     const currentUser = getCurrentUser();
-    const newSession = { ...currentUser, ...updated };
+    const newSession = {
+      ...currentUser,
+      ...updated,
+      // PUT /profile devuelve token: null; conservamos el JWT vigente en la sesión
+      token: updated?.token || currentUser?.token || null,
+    };
     localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(newSession));
     return { ok: true, message: 'Perfil actualizado con éxito.', user: newSession };
   } catch (error) {

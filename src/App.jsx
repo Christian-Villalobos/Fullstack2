@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ShopPage } from './pages/ShopPage';
@@ -21,6 +21,8 @@ import {
   clearCartRemote,
 } from './services/cart';
 import { checkoutOrder } from './services/orders';
+import { getPaymentMethods } from './services/paymentMethods';
+import { initiatePayment, openPaymentTabAndWaitClose } from './services/payments';
 import { IMAGES } from './constants/images';
 
 // Estilos globales y modulares
@@ -49,8 +51,18 @@ function App() {
   // ── Sesión ──
   const [currentUser, setCurrentUser] = useState(getCurrentUser);
 
-  // ── Estado del carrito (sincronizado con Backend) ──
+  // ── Estado del carrito y métodos de pago (sincronizados con Backend) ──
   const [cart, setCart] = useState([]);
+  const [paymentMethods, setPaymentMethods] = useState([]);
+  const paymentCleanupRef = useRef([]);
+
+  useEffect(() => {
+    const cleanups = paymentCleanupRef.current;
+    return () => {
+      cleanups.forEach((cancel) => cancel());
+      cleanups.length = 0;
+    };
+  }, []);
 
   useEffect(() => {
     if (!currentUser?.id) return;
@@ -59,10 +71,14 @@ function App() {
     getCart(currentUser.id).then((items) => {
       if (isMounted) setCart(items);
     });
+    getPaymentMethods(currentUser.id).then((methods) => {
+      if (isMounted) setPaymentMethods(methods);
+    });
     return () => { isMounted = false; };
   }, [currentUser?.id]);
 
   const activeCart = currentUser?.id ? cart : [];
+  const activePaymentMethods = currentUser?.id ? paymentMethods : [];
 
   const addToCart = async (product) => {
     if (!currentUser?.id) {
@@ -110,7 +126,7 @@ function App() {
     }
   };
 
-  const handleCheckout = async () => {
+  const handleCheckout = async (paymentMethodId) => {
     if (!currentUser?.id) {
       alert('Debes iniciar sesión para finalizar la compra.');
       window.location.hash = '#login';
@@ -123,11 +139,48 @@ function App() {
     }
 
     const res = await checkoutOrder(currentUser);
-    alert(res.message);
+    if (!res.ok) {
+      alert(res.message);
+      return;
+    }
 
-    if (res.ok) {
-      setCart([]);
-      window.location.hash = '#perfil'; // Llevar al perfil para ver la orden creada
+    // La orden fue creada y el backend vació el carrito
+    setCart([]);
+
+    // Iniciar flujo de pago simulado (PayPal)
+    const orderId = res.order?.id;
+    const paymentRes = orderId
+      ? await initiatePayment({
+          userId: currentUser.id,
+          orderId,
+          paymentMethodId,
+        })
+      : { ok: false };
+
+    if (paymentRes.ok && paymentRes.payment?.redirectUrl) {
+      window.location.hash = '#perfil';
+
+      const cancelMonitor = openPaymentTabAndWaitClose(paymentRes.payment, {
+        onComplete: () => {
+          alert(`¡Pago completado con éxito! Orden ${res.order?.orderNumber || ''} confirmada.`);
+          window.dispatchEvent(new Event('poe-orders-updated'));
+        },
+        onError: (msg) => {
+          alert(msg || 'No se pudo completar el pago. Puedes reintentar desde tu perfil.');
+        },
+        onPopupBlocked: () => {
+          alert(
+            `${res.message}\nEl navegador bloqueó la pestaña de PayPal. Puedes completar el pago desde "Mis Órdenes de Compra" en tu perfil.`
+          );
+        },
+      });
+
+      if (cancelMonitor) {
+        paymentCleanupRef.current.push(cancelMonitor);
+      }
+    } else {
+      alert(res.message);
+      window.location.hash = '#perfil';
     }
   };
 
@@ -137,6 +190,7 @@ function App() {
     logoutUser();
     setCurrentUser(null);
     setCart([]);
+    setPaymentMethods([]);
     window.location.hash = '#inicio';
   };
 
@@ -182,8 +236,18 @@ function App() {
       setCurrentPage(getPageFromHash());
       setCurrentUser(getCurrentUser());
     };
+    const handleAuthExpired = () => {
+      setCurrentUser(null);
+      setCart([]);
+      setPaymentMethods([]);
+    };
+
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('poe-auth-expired', handleAuthExpired);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('poe-auth-expired', handleAuthExpired);
+    };
   }, []);
 
   const isAdmin = isAdminUser(currentUser);
@@ -236,6 +300,7 @@ function App() {
           navbar={navbarData}
           footer={footerData}
           cart={activeCart}
+          paymentMethods={activePaymentMethods}
           onAdd={addToCart}
           onRemove={removeFromCart}
           onClear={clearCart}

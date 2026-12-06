@@ -3,9 +3,17 @@ import { Text } from '../atoms/Text';
 import { Button } from '../atoms/Button';
 import { useState } from 'react';
 
-// Organismo: lista completa del carrito + total + botón de vaciar y checkout
-export function CartList({ cart = [], onAdd, onRemove, onClear, onCheckout }) {
+// Organismo: lista completa del carrito + selector de método de pago + acciones
+export function CartList({
+    cart = [],
+    paymentMethods = [],
+    onAdd,
+    onRemove,
+    onClear,
+    onCheckout,
+}) {
     const [isCheckingOut, setIsCheckingOut] = useState(false);
+    const [selectedMethodId, setSelectedMethodId] = useState('');
 
     // Calcula el total sumando precio * qty de cada producto
     const total = cart.reduce((sum, item) => {
@@ -31,11 +39,14 @@ export function CartList({ cart = [], onAdd, onRemove, onClear, onCheckout }) {
         );
     }
 
+    const defaultMethod = paymentMethods.find((m) => m.isDefault) || paymentMethods[0];
+    const effectiveMethodId = selectedMethodId || (defaultMethod ? String(defaultMethod.id) : '');
+
     const handleCheckoutClick = async () => {
         if (!onCheckout) return;
         setIsCheckingOut(true);
         try {
-            await onCheckout();
+            await onCheckout(effectiveMethodId ? Number(effectiveMethodId) : undefined);
         } finally {
             setIsCheckingOut(false);
         }
@@ -57,6 +68,29 @@ export function CartList({ cart = [], onAdd, onRemove, onClear, onCheckout }) {
                 />
             ))}
 
+            {/* Selector de método de pago si el usuario tiene métodos cargados */}
+            {paymentMethods.length > 0 && (
+                <div className="cart-payment-method">
+                    <label htmlFor="cart-payment-select" className="cart-payment-label">
+                        💳 Método de pago:
+                    </label>
+                    <select
+                        id="cart-payment-select"
+                        value={effectiveMethodId}
+                        onChange={(e) => setSelectedMethodId(e.target.value)}
+                        className="cart-payment-select"
+                        disabled={isCheckingOut}
+                    >
+                        {paymentMethods.map((method) => (
+                            <option key={method.id} value={String(method.id)}>
+                                {method.provider || 'PAYPAL'} — {method.alias} ({method.accountLabel})
+                                {method.isDefault ? ' [Predeterminado]' : ''}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
+
             {/* Total y acciones */}
             <div className="cart-summary">
                 <Text variant="p" className="cart-total">
@@ -71,7 +105,7 @@ export function CartList({ cart = [], onAdd, onRemove, onClear, onCheckout }) {
                         onClick={handleCheckoutClick}
                         disabled={isCheckingOut}
                     >
-                        {isCheckingOut ? 'Procesando orden...' : 'Finalizar compra'}
+                        {isCheckingOut ? 'Procesando pago...' : 'Finalizar compra'}
                     </Button>
                 </div>
             </div>

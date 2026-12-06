@@ -4,6 +4,7 @@ import { ProfileCard } from '../organisms/ProfileCard';
 import { UserList } from '../organisms/UserList';
 import { ContactRequestList } from '../organisms/ContactRequestList';
 import { OrderList } from '../organisms/OrderList';
+import { PaymentMethodList } from '../organisms/PaymentMethodList';
 import { Footer } from '../organisms/Footer';
 import { Button } from '../atoms/Button';
 import { isAdminUser } from '../../services/auth';
@@ -19,6 +20,11 @@ export function ProfileTemplate({
     onDeleteContactMessage,
     orders = [],
     onUpdateOrderStatus,
+    onPayOrder,
+    paymentMethods = [],
+    onAddPaymentMethod,
+    onSetDefaultPaymentMethod,
+    onDeletePaymentMethod,
     footer
 }) {
     const isAdmin = isAdminUser(user);
@@ -62,9 +68,18 @@ export function ProfileTemplate({
                     orders={orders}
                     isAdmin={isAdmin}
                     onUpdateStatus={onUpdateOrderStatus}
+                    onPayOrder={onPayOrder}
                 />
 
-                {/* 5. SECCIÓN EXCLUSIVA DE ADMINISTRADOR */}
+                {/* 5. MÉTODOS DE PAGO (PayPal) */}
+                <PaymentMethodList
+                    methods={paymentMethods}
+                    onAddMethod={onAddPaymentMethod}
+                    onSetDefault={onSetDefaultPaymentMethod}
+                    onDeleteMethod={onDeletePaymentMethod}
+                />
+
+                {/* 6. SECCIÓN EXCLUSIVA DE ADMINISTRADOR */}
                 {isAdmin && (
                     <div className="profile-admin-sections">
                         {/* Tabla de usuarios */}
@@ -80,7 +95,7 @@ export function ProfileTemplate({
                 )}
             </div>
 
-            {/* 6. Footer */}
+            {/* 7. Footer */}
             {footer && <Footer {...footer} />}
         </div>
     );
