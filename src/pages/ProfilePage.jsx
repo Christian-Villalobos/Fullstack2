@@ -1,8 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { ProfileTemplate } from '../components/templates/ProfileTemplate';
 import { getCurrentUser, fetchUsers, deleteUser, isAdminUser } from '../services/auth';
 import { getContactMessages, toggleMessageStatus, deleteContactMessage } from '../services/contact';
 import { getUserOrders, getAllOrders, updateOrderStatus } from '../services/orders';
+import {
+    getPaymentMethods,
+    addPaymentMethod,
+    setDefaultPaymentMethod,
+    deletePaymentMethod,
+} from '../services/paymentMethods';
+import { initiatePayment, openPaymentTabAndWaitClose } from '../services/payments';
 
 export function ProfilePage({ navbar, footer }) {
     // Se lee una sola vez: así el objeto no cambia en cada render
@@ -12,12 +19,20 @@ export function ProfilePage({ navbar, footer }) {
     const [users, setUsers] = useState([]);
     const [contactMessages, setContactMessages] = useState([]);
     const [orders, setOrders] = useState([]);
+    const [paymentMethods, setPaymentMethods] = useState([]);
+    const paymentCleanupRef = useRef([]);
 
-    const loadOrders = async () => {
+    const loadOrders = useCallback(async () => {
         if (!user) return;
         const data = isAdmin ? await getAllOrders() : await getUserOrders(user);
         setOrders(data);
-    };
+    }, [user, isAdmin]);
+
+    const loadPaymentMethods = useCallback(async () => {
+        if (!user?.id) return;
+        const methods = await getPaymentMethods(user.id);
+        setPaymentMethods(methods);
+    }, [user]);
 
     useEffect(() => {
         if (!user) {
@@ -32,6 +47,12 @@ export function ProfilePage({ navbar, footer }) {
             if (isMounted) setOrders(data);
         })();
 
+        if (user.id) {
+            getPaymentMethods(user.id).then((methods) => {
+                if (isMounted) setPaymentMethods(methods);
+            });
+        }
+
         if (isAdmin) {
             fetchUsers().then((list) => {
                 if (isMounted) setUsers(list);
@@ -41,8 +62,19 @@ export function ProfilePage({ navbar, footer }) {
             });
         }
 
-        return () => { isMounted = false; };
-    }, [user, isAdmin]);
+        const handleOrdersUpdated = () => {
+            loadOrders();
+        };
+        window.addEventListener('poe-orders-updated', handleOrdersUpdated);
+
+        const cleanups = paymentCleanupRef.current;
+        return () => {
+            isMounted = false;
+            window.removeEventListener('poe-orders-updated', handleOrdersUpdated);
+            cleanups.forEach((cancel) => cancel());
+            cleanups.length = 0;
+        };
+    }, [user, isAdmin, loadOrders]);
 
     if (!user) {
         return null;
@@ -88,6 +120,68 @@ export function ProfilePage({ navbar, footer }) {
         }
     };
 
+    const handlePayOrder = async (order) => {
+        if (!user?.id || !order?.id) return;
+
+        const defaultMethod = paymentMethods.find((m) => m.isDefault) || paymentMethods[0];
+        const res = await initiatePayment({
+            userId: user.id,
+            orderId: order.id,
+            paymentMethodId: defaultMethod?.id,
+        });
+
+        if (!res.ok || !res.payment?.redirectUrl) {
+            alert(res.message || 'No se pudo iniciar el pago.');
+            return;
+        }
+
+        const cancelMonitor = openPaymentTabAndWaitClose(res.payment, {
+            onComplete: async () => {
+                alert(`¡Pago completado con éxito! Orden ${order.orderNumber || ''} confirmada.`);
+                await loadOrders();
+            },
+            onError: (msg) => {
+                alert(msg || 'No se pudo completar el pago.');
+            },
+            onPopupBlocked: () => {
+                alert('El navegador bloqueó la ventana de PayPal. Permite ventanas emergentes e intenta nuevamente.');
+            },
+        });
+
+        if (cancelMonitor) {
+            paymentCleanupRef.current.push(cancelMonitor);
+        }
+    };
+
+    const handleAddPaymentMethod = async (data) => {
+        const res = await addPaymentMethod(user.id, data);
+        if (res.ok) {
+            await loadPaymentMethods();
+        }
+        return res;
+    };
+
+    const handleSetDefaultPaymentMethod = async (methodId) => {
+        const res = await setDefaultPaymentMethod(user.id, methodId);
+        if (res.ok) {
+            await loadPaymentMethods();
+        } else {
+            alert(res.message);
+        }
+    };
+
+    const handleDeletePaymentMethod = async (methodId) => {
+        const confirmed = window.confirm('¿Deseas eliminar este método de pago?');
+        if (!confirmed) return;
+
+        const res = await deletePaymentMethod(user.id, methodId);
+        if (res.ok) {
+            await loadPaymentMethods();
+        } else {
+            alert(res.message);
+        }
+    };
+
     const titles = [
         {
             variant: 'h1',
@@ -109,6 +203,11 @@ export function ProfilePage({ navbar, footer }) {
             onDeleteContactMessage={handleDeleteContactMessage}
             orders={orders}
             onUpdateOrderStatus={handleUpdateOrderStatus}
+            onPayOrder={handlePayOrder}
+            paymentMethods={paymentMethods}
+            onAddPaymentMethod={handleAddPaymentMethod}
+            onSetDefaultPaymentMethod={handleSetDefaultPaymentMethod}
+            onDeletePaymentMethod={handleDeletePaymentMethod}
             footer={footer}
         />
     );

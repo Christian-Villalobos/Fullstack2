@@ -55,6 +55,34 @@ function setupApiMock() {
       cartItems = [];
       return { data: { id: 99, orderNumber: 'ORD-001', total: 2.0 } };
     }
+    if (url.includes('/api/v1/payment-methods') && (!method || method === 'GET')) {
+      return {
+        data: [
+          { id: 5, alias: 'PayPal Principal', accountLabel: 'ana@mail.com', provider: 'PAYPAL', isDefault: true },
+        ],
+      };
+    }
+    if (url === '/api/v1/payments/initiate' && method === 'POST') {
+      return {
+        data: {
+          id: 500,
+          orderId: data?.orderId || 99,
+          orderNumber: 'ORD-001',
+          status: 'PENDING',
+          redirectUrl: 'https://www.paypal.com/signin',
+        },
+      };
+    }
+    if (url === '/api/v1/payments/500/complete' && method === 'PATCH') {
+      return {
+        data: {
+          id: 500,
+          orderId: 99,
+          orderNumber: 'ORD-001',
+          status: 'COMPLETED',
+        },
+      };
+    }
     return { data: {} };
   });
 }
@@ -161,14 +189,26 @@ describe('App - flujo del carrito', () => {
     expect(await screen.findByText('🛒 Carrito (2)')).toBeTruthy();
   });
 
-  it('Finalizar compra avisa y vacía el carrito', async () => {
+  it('Finalizar compra inicia pago en PayPal, vacía el carrito y completa al cerrar la pestaña', async () => {
     const alertSpy = spyOn(window, 'alert');
+    const fakePayPalWin = { closed: false };
+    const openSpy = spyOn(window, 'open').and.returnValue(fakePayPalWin);
+
     await comprarYVerCarrito();
     fireEvent.click(await screen.findByRole('button', { name: 'Finalizar compra' }));
+
     await waitFor(() => {
-      if (!alertSpy.calls.any()) throw new Error('Esperando alert de checkout');
+      if (!openSpy.calls.any()) throw new Error('Esperando window.open de PayPal');
     });
-    expect(alertSpy).toHaveBeenCalledWith('¡Orden creada con éxito! Código: ORD-001');
+    expect(openSpy).toHaveBeenCalledWith('https://www.paypal.com/signin', '_blank');
     expect(await screen.findByText('🛒 Carrito')).toBeTruthy();
+
+    // Simulamos el cierre de la pestaña de PayPal
+    fakePayPalWin.closed = true;
+
+    await waitFor(() => {
+      if (!alertSpy.calls.any()) throw new Error('Esperando confirmación de pago completado');
+    });
+    expect(alertSpy).toHaveBeenCalledWith('¡Pago completado con éxito! Orden ORD-001 confirmada.');
   });
 });

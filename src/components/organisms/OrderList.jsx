@@ -1,7 +1,9 @@
 import { Text } from '../atoms/Text';
 import { Button } from '../atoms/Button';
 
-export function OrderList({ orders = [], onUpdateStatus, isAdmin = false }) {
+export function OrderList({ orders = [], onUpdateStatus, onPayOrder, isAdmin = false }) {
+  const showActionsColumn = isAdmin || Boolean(onPayOrder);
+
   if (!orders || orders.length === 0) {
     return (
       <div className="admin-panel-card">
@@ -21,7 +23,7 @@ export function OrderList({ orders = [], onUpdateStatus, isAdmin = false }) {
         return <span className="bg-red-900/60 text-red-300 border border-red-600 px-2 py-0.5 rounded text-xs whitespace-nowrap">Cancelado</span>;
       case 'PENDING':
       default:
-        return <span className="bg-yellow-900/60 text-yellow-300 border border-yellow-600 px-2 py-0.5 rounded text-xs whitespace-nowrap">Pendiente de Trade</span>;
+        return <span className="bg-yellow-900/60 text-yellow-300 border border-yellow-600 px-2 py-0.5 rounded text-xs whitespace-nowrap">Pendiente de Pago / Trade</span>;
     }
   };
 
@@ -33,7 +35,7 @@ export function OrderList({ orders = [], onUpdateStatus, isAdmin = false }) {
       <Text variant="p" className="text-sm text-gray-400 mb-4">
         {isAdmin
           ? 'Revisa el historial de ventas y cambia el estado tras la entrega in-game.'
-          : 'Consulta tus pedidos realizados y el código para coordinar la entrega.'}
+          : 'Consulta tus pedidos realizados, paga tus órdenes pendientes con PayPal o revisa el código de entrega.'}
       </Text>
 
       <div className="table-scroll-wrapper">
@@ -46,7 +48,7 @@ export function OrderList({ orders = [], onUpdateStatus, isAdmin = false }) {
               <th className="pb-3 px-2">Detalle Ítems</th>
               <th className="pb-3 px-2">Total</th>
               <th className="pb-3 px-2">Estado</th>
-              {isAdmin && <th className="pb-3 px-2 text-right">Acción</th>}
+              {showActionsColumn && <th className="pb-3 px-2 text-right">Acción</th>}
             </tr>
           </thead>
           <tbody>
@@ -81,22 +83,34 @@ export function OrderList({ orders = [], onUpdateStatus, isAdmin = false }) {
                 <td data-label="Estado" className="py-3 px-2">
                   {getStatusBadge(order.status)}
                 </td>
-                {isAdmin && (
+                {showActionsColumn && (
                   <td data-label="Acción" className="py-3 px-2 text-right cell-actions">
                     {order.status === 'PENDING' ? (
                       <div className="flex flex-wrap gap-2 justify-end">
-                        <Button
-                          className="btn-gold text-xs py-1 px-2"
-                          onClick={() => onUpdateStatus(order.id, 'COMPLETED')}
-                        >
-                          Entregar
-                        </Button>
-                        <Button
-                          className="btn-danger text-xs py-1 px-2"
-                          onClick={() => onUpdateStatus(order.id, 'CANCELLED')}
-                        >
-                          Cancelar
-                        </Button>
+                        {onPayOrder && (
+                          <Button
+                            className="btn-gold text-xs py-1 px-2"
+                            onClick={() => onPayOrder(order)}
+                          >
+                            💳 Pagar con PayPal
+                          </Button>
+                        )}
+                        {isAdmin && onUpdateStatus && (
+                          <>
+                            <Button
+                              className="btn-white text-xs py-1 px-2"
+                              onClick={() => onUpdateStatus(order.id, 'COMPLETED')}
+                            >
+                              Entregar
+                            </Button>
+                            <Button
+                              className="btn-danger text-xs py-1 px-2"
+                              onClick={() => onUpdateStatus(order.id, 'CANCELLED')}
+                            >
+                              Cancelar
+                            </Button>
+                          </>
+                        )}
                       </div>
                     ) : (
                       <span className="text-gray-500">—</span>

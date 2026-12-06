@@ -69,13 +69,14 @@ describe('auth service (Full API)', () => {
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
-  it('actualiza el perfil y sincroniza la sesión local', async () => {
-    localStorage.setItem('poe_current_user', JSON.stringify({ id: 1, name: 'Viejo', role: 'ROLE_USER' }));
-    spyOn(api, 'request').and.resolveTo({ data: { id: 1, name: 'Nuevo', role: 'ROLE_USER' } });
+  it('actualiza el perfil y sincroniza la sesión local conservando el token', async () => {
+    localStorage.setItem('poe_current_user', JSON.stringify({ id: 1, name: 'Viejo', role: 'ROLE_USER', token: 'jwt-keep' }));
+    spyOn(api, 'request').and.resolveTo({ data: { id: 1, name: 'Nuevo', role: 'ROLE_USER', token: null } });
 
     const res = await updateProfile({ id: 1 }, { name: 'Nuevo' });
     expect(res.ok).toBeTrue();
     expect(getCurrentUser().name).toBe('Nuevo');
+    expect(getCurrentUser().token).toBe('jwt-keep');
   });
 
   it('lista y elimina usuarios vía API', async () => {

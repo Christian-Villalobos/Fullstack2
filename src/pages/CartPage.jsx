@@ -5,12 +5,13 @@ const cartTitles = [
     { variant: "p", content: "Revisa tus orbes antes de finalizar el intercambio", className: "subtitulo" }
 ];
 
-export function CartPage({ navbar, footer, cart, onAdd, onRemove, onClear, onCheckout }) {
+export function CartPage({ navbar, footer, cart, paymentMethods = [], onAdd, onRemove, onClear, onCheckout }) {
     return (
         <CartTemplate
             navbar={navbar}
             titles={cartTitles}
             cart={cart}
+            paymentMethods={paymentMethods}
             onAdd={onAdd}
             onRemove={onRemove}
             onClear={onClear}

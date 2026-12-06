@@ -3,7 +3,17 @@ import { Texts } from '../molecules/Texts';
 import { CartList } from '../organisms/CartList';
 import { Footer } from '../organisms/Footer';
 
-export function CartTemplate({ navbar, titles, cart, onAdd, onRemove, onClear, onCheckout, footer }) {
+export function CartTemplate({
+    navbar,
+    titles,
+    cart,
+    paymentMethods = [],
+    onAdd,
+    onRemove,
+    onClear,
+    onCheckout,
+    footer,
+}) {
     return (
         <div className="cart-template">
             {/* 1. Barra superior */}
@@ -15,6 +25,7 @@ export function CartTemplate({ navbar, titles, cart, onAdd, onRemove, onClear, o
             {/* 3. Lista del carrito */}
             <CartList
                 cart={cart}
+                paymentMethods={paymentMethods}
                 onAdd={onAdd}
                 onRemove={onRemove}
                 onClear={onClear}
