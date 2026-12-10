@@ -40,4 +40,16 @@ describe('Formulario', () => {
     render(<Formulario fields={fields} />);
     expect(() => fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))).not.toThrow();
   });
+  it('muestra errores inline y no llama a onSubmit si un campo obligatorio está vacío', () => {
+    const onSubmit = jasmine.createSpy('onSubmit');
+    const requiredFields = [
+      { label: 'Email', type: 'email', name: 'email', required: true },
+    ];
+    render(<Formulario fields={requiredFields} onSubmit={onSubmit} />);
+
+    fireEvent.submit(screen.getByRole('button', { name: 'Enviar' }).closest('form'));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
+  });
 });

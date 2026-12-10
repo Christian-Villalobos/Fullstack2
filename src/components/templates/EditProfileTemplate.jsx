@@ -48,7 +48,7 @@ export function EditProfileTemplate({
     <div className="profile-template">
       {navbar && <div className="nav-container">{navbar}</div>}
 
-      <div className="page-content-wrapper">
+      <main className="page-content-wrapper">
         <div className="page-header-row">
           <div>
             <Text variant="h1" className="titulo-principal">Configuración de Cuenta</Text>
@@ -64,7 +64,7 @@ export function EditProfileTemplate({
 
         <div className="edit-profile-grid">
           {/* Bloque 1: Modificar Información Personal */}
-          <div className="edit-profile-card">
+          <section className="edit-profile-card">
             <Text variant="h2" className="text-xl text-[#f3caa1] font-bold mb-4">
               👤 Datos del Perfil
             </Text>
@@ -77,9 +77,12 @@ export function EditProfileTemplate({
 
             <form onSubmit={handleProfileSubmit} className="flex flex-col gap-4">
               <div>
-                <label className="block text-sm text-[#ceaa7b] mb-1">Nombre / IGN</label>
+                <label htmlFor="edit-profile-name" className="block text-sm text-[#ceaa7b] mb-1">Nombre / IGN</label>
                 <Input
+                  id="edit-profile-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Tu nombre o IGN"
@@ -89,9 +92,12 @@ export function EditProfileTemplate({
               </div>
 
               <div>
-                <label className="block text-sm text-[#ceaa7b] mb-1">Correo Electrónico (Registrado)</label>
+                <label htmlFor="edit-profile-email" className="block text-sm text-[#ceaa7b] mb-1">Correo Electrónico (Registrado)</label>
                 <Input
+                  id="edit-profile-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   disabled
                   className="w-full bg-[#100e0d]/50 border border-[#524434] text-gray-400 p-2.5 rounded text-base cursor-not-allowed outline-none"
@@ -102,10 +108,10 @@ export function EditProfileTemplate({
                 Guardar Cambios
               </Button>
             </form>
-          </div>
+          </section>
 
           {/* Bloque 2: Cambiar Contraseña */}
-          <div className="edit-profile-card">
+          <section className="edit-profile-card">
             <Text variant="h2" className="text-xl text-[#f3caa1] font-bold mb-4">
               🔒 Seguridad & Contraseña
             </Text>
@@ -118,9 +124,12 @@ export function EditProfileTemplate({
 
             <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-4">
               <div>
-                <label className="block text-sm text-[#ceaa7b] mb-1">Contraseña Actual</label>
+                <label htmlFor="current-password" className="block text-sm text-[#ceaa7b] mb-1">Contraseña Actual</label>
                 <Input
+                  id="current-password"
+                  name="currentPassword"
                   type="password"
+                  autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="••••••••"
@@ -130,9 +139,12 @@ export function EditProfileTemplate({
               </div>
 
               <div>
-                <label className="block text-sm text-[#ceaa7b] mb-1">Nueva Contraseña</label>
+                <label htmlFor="new-password" className="block text-sm text-[#ceaa7b] mb-1">Nueva Contraseña</label>
                 <Input
+                  id="new-password"
+                  name="newPassword"
                   type="password"
+                  autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="••••••••"
@@ -142,9 +154,12 @@ export function EditProfileTemplate({
               </div>
 
               <div>
-                <label className="block text-sm text-[#ceaa7b] mb-1">Confirmar Nueva Contraseña</label>
+                <label htmlFor="confirm-password" className="block text-sm text-[#ceaa7b] mb-1">Confirmar Nueva Contraseña</label>
                 <Input
+                  id="confirm-password"
+                  name="confirmPassword"
                   type="password"
+                  autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
@@ -157,9 +172,9 @@ export function EditProfileTemplate({
                 Actualizar Contraseña
               </Button>
             </form>
-          </div>
+          </section>
         </div>
-      </div>
+      </main>
 
       {footer && <div className="footer-container">{footer}</div>}
     </div>

@@ -16,7 +16,7 @@ export function ManageProductsTemplate({
     <div className="manage-products-template">
       {navbar && <Navbar {...navbar} />}
 
-      <div className="page-content-wrapper">
+      <main className="page-content-wrapper">
         <div className="page-header-row">
           <Texts
             texts={[
@@ -38,7 +38,7 @@ export function ManageProductsTemplate({
           onDeleteProduct={onDeleteProduct}
           onUpdateStock={onUpdateStock}
         />
-      </div>
+      </main>
 
       {footer && <Footer {...footer} />}
     </div>

@@ -16,9 +16,8 @@ describe('ContactPage', () => {
     expect(screen.getByLabelText('Mensaje')).toBeTruthy();
   });
 
-  it('al enviar envía el mensaje al servidor y avisa al usuario', async () => {
+  it('al enviar envía el mensaje al servidor y muestra confirmación inline', async () => {
     spyOn(api, 'request').and.resolveTo({ data: { id: 1 } });
-    const alertSpy = spyOn(window, 'alert');
     render(<ContactPage navbar={{}} />);
 
     fireEvent.change(screen.getByLabelText('Nombre o IGN (In-Game Name)'), { target: { value: 'Ana' } });
@@ -28,20 +27,18 @@ describe('ContactPage', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'Enviar Mensaje' }).closest('form'));
 
     await waitFor(() => {
-      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+      expect(screen.getByRole('alert').textContent).toContain('¡Mensaje enviado con éxito al servidor!');
     });
-    expect(alertSpy).toHaveBeenCalledWith('¡Mensaje enviado con éxito al servidor!');
   });
 
-  it('si el nombre es muy corto, muestra validación', async () => {
-    const alertSpy = spyOn(window, 'alert');
+  it('si faltan campos obligatorios, muestra validación contextual por campo', async () => {
     render(<ContactPage navbar={{}} />);
 
     fireEvent.submit(screen.getByRole('button', { name: 'Enviar Mensaje' }).closest('form'));
 
     await waitFor(() => {
-      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+      const alerts = screen.getAllByRole('alert');
+      expect(alerts.length).toBeGreaterThan(1);
     });
-    expect(alertSpy).toHaveBeenCalledWith('El nombre debe tener al menos 2 caracteres.');
   });
 });

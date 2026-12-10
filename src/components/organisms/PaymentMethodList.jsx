@@ -64,11 +64,14 @@ export function PaymentMethodList({
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
             <div>
-              <label className="block text-xs text-[#ceaa7b] mb-1 font-semibold">
+              <label htmlFor="payment-alias" className="block text-xs text-[#ceaa7b] mb-1 font-semibold">
                 Alias (Ej. PayPal Principal)
               </label>
               <Input
+                id="payment-alias"
+                name="alias"
                 type="text"
+                autoComplete="off"
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
                 placeholder="PayPal Personal"
@@ -79,11 +82,14 @@ export function PaymentMethodList({
             </div>
 
             <div>
-              <label className="block text-xs text-[#ceaa7b] mb-1 font-semibold">
+              <label htmlFor="payment-account" className="block text-xs text-[#ceaa7b] mb-1 font-semibold">
                 Cuenta / Correo PayPal
               </label>
               <Input
+                id="payment-account"
+                name="accountLabel"
                 type="text"
+                autoComplete="email"
                 value={accountLabel}
                 onChange={(e) => setAccountLabel(e.target.value)}
                 placeholder="tu@paypal.com"

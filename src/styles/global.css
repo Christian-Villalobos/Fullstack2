@@ -6,11 +6,15 @@
     --color-cyan: #3ca8ac;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
-html, body, #root {
+html,
+body,
+#root {
     min-height: 100vh;
     min-height: 100dvh;
     width: 100%;
@@ -100,6 +104,7 @@ img {
 }
 
 @media (max-width: 768px) {
+
     .home,
     .about-template,
     .cart-template,
@@ -129,7 +134,7 @@ img {
         text-align: center;
     }
 
-    .page-header-row > button {
+    .page-header-row>button {
         align-self: center;
         width: 100%;
         max-width: 280px;
@@ -204,4 +209,12 @@ img {
         align-items: center;
         flex-wrap: wrap;
     }
+}
+
+.main-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1;
 }

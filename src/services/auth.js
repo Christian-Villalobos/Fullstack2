@@ -1,4 +1,4 @@
-import { apiRequest } from './api';
+import { apiRequest, isTokenExpired } from './api';
 
 const CURRENT_USER_KEY = 'poe_current_user';
 
@@ -6,7 +6,13 @@ export function getCurrentUser() {
   const saved = localStorage.getItem(CURRENT_USER_KEY);
   if (!saved) return null;
   try {
-    return JSON.parse(saved);
+    const user = JSON.parse(saved);
+    // Si el JWT guardado ya expiró, limpiamos la sesión al instante
+    if (user?.token && isTokenExpired(user.token)) {
+      localStorage.removeItem(CURRENT_USER_KEY);
+      return null;
+    }
+    return user;
   } catch {
     localStorage.removeItem(CURRENT_USER_KEY);
     return null;

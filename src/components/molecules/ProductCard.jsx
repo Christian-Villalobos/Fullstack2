@@ -6,7 +6,8 @@ import { Button } from '../atoms/Button';
 // Recibe sus datos por props (no tiene datos propios)
 export function ProductCard({ src, alt, name, price, onBuy }) {
     return (
-        <div className="product-card">
+        // article representa una tarjeta de producto independiente
+        <article className="product-card">
             {/* Imagen del objeto */}
             <Image src={src} alt={alt} />
 
@@ -20,6 +21,6 @@ export function ProductCard({ src, alt, name, price, onBuy }) {
             <Button className="btn-gold" onClick={onBuy}>
                 Comprar
             </Button>
-        </div>
+        </article>
     );
 }

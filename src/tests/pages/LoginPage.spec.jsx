@@ -8,27 +8,24 @@ describe('LoginPage', () => {
     window.location.hash = '';
   });
 
-  it('con credenciales correctas da la bienvenida y va al perfil', async () => {
+  it('con credenciales correctas guarda sesión y va al perfil', async () => {
     spyOn(api, 'request').and.resolveTo({
       data: { id: 1, name: 'Ana', email: 'ana@mail.com', role: 'ROLE_USER' },
     });
-    const alertSpy = spyOn(window, 'alert');
     render(<LoginPage navbar={{}} />);
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@mail.com' } });
-    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: '123' } });
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: '1234' } });
     fireEvent.submit(screen.getByRole('button', { name: 'Iniciar sesión' }).closest('form'));
 
     await waitFor(() => {
-      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+      if (window.location.hash !== '#perfil') throw new Error('Esperando redirección a #perfil');
     });
-    expect(alertSpy).toHaveBeenCalledWith('¡Bienvenido Ana!');
     expect(window.location.hash).toBe('#perfil');
   });
 
-  it('con credenciales incorrectas avisa y no navega', async () => {
+  it('con credenciales incorrectas muestra error contextual y no navega', async () => {
     spyOn(api, 'request').and.rejectWith(new Error('Correo o contraseña incorrectos.'));
-    const alertSpy = spyOn(window, 'alert');
     render(<LoginPage navbar={{}} />);
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'x@mail.com' } });
@@ -36,9 +33,8 @@ describe('LoginPage', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'Iniciar sesión' }).closest('form'));
 
     await waitFor(() => {
-      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+      expect(screen.getByRole('alert').textContent).toContain('Correo o contraseña incorrectos.');
     });
-    expect(alertSpy).toHaveBeenCalledWith('Correo o contraseña incorrectos.');
     expect(window.location.hash).not.toBe('#perfil');
   });
 });

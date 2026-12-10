@@ -101,9 +101,12 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
       <form onSubmit={handleSubmit} className="mb-8 bg-[#12100e] p-4 sm:p-5 rounded border border-[#524434]/50">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="block text-xs text-[#ceaa7b] mb-1 font-semibold">Nombre del Objeto</label>
+            <label htmlFor="product-name" className="block text-xs text-[#ceaa7b] mb-1 font-semibold">Nombre del Objeto</label>
             <Input
+              id="product-name"
+              name="name"
               type="text"
+              autoComplete="off"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej. Ancient Orb"
@@ -113,9 +116,12 @@ export function ProductManager({ products = [], onAddProduct, onDeleteProduct, o
           </div>
 
           <div>
-            <label className="block text-xs text-[#ceaa7b] mb-1 font-semibold">Precio (USD)</label>
+            <label htmlFor="product-price" className="block text-xs text-[#ceaa7b] mb-1 font-semibold">Precio (USD)</label>
             <Input
+              id="product-price"
+              name="price"
               type="text"
+              autoComplete="off"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               placeholder="Ej. 1.25 o $1.25 USD"

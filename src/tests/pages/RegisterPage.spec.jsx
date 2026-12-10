@@ -17,27 +17,24 @@ describe('RegisterPage', () => {
 
   it('registra al usuario vía API y redirige al login', async () => {
     spyOn(api, 'request').and.resolveTo({ data: { id: 2, name: 'Ana', email: 'ana@mail.com', role: 'ROLE_USER' } });
-    const alertSpy = spyOn(window, 'alert');
     render(<RegisterPage navbar={{}} />);
 
     llenarFormulario('Ana', 'ana@mail.com', '1234');
 
     await waitFor(() => {
-      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+      if (window.location.hash !== '#login') throw new Error('Esperando redirección a #login');
     });
     expect(window.location.hash).toBe('#login');
   });
 
-  it('no redirige si el correo ya está registrado', async () => {
+  it('muestra error contextual y no redirige si el correo ya está registrado', async () => {
     spyOn(api, 'request').and.rejectWith(new Error('El correo ya está registrado.'));
-    const alertSpy = spyOn(window, 'alert');
     render(<RegisterPage navbar={{}} />);
     llenarFormulario('Ana', 'admin@poe.com', '1234');
 
     await waitFor(() => {
-      if (!alertSpy.calls.any()) throw new Error('Esperando alert');
+      expect(screen.getByRole('alert').textContent).toContain('El correo ya está registrado.');
     });
-    expect(alertSpy).toHaveBeenCalledWith('El correo ya está registrado.');
     expect(window.location.hash).not.toBe('#login');
   });
 });

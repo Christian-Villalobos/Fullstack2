@@ -12,15 +12,22 @@ export function HomeTemplate({ navbar, titles, logo, intros, footer }) {
             {/* 1. Barra superior */}
             <Navbar {...navbar} />
 
-            {/* 2. Título y subtítulo */}
-            <Texts texts={titles} />
+            {/* Contenido principal de la página */}
+            <main className="main-content">
+                <section>
+                    {/* 2. Título y subtítulo */}
+                    <Texts texts={titles} />
 
-            {/* 3. Logo grande centrado */}
-            <Image src={logo.src} alt={logo.alt} className={logo.className}/>
+                    {/* 3. Logo grande centrado */}
+                    <Image src={logo.src} alt={logo.alt} className={logo.className} />
+                </section>
 
-            {/* 4. Lista de bloques texto + imagen.
-                TextsImages recorre el arreglo y crea un TextImage por cada elemento */}
-            <TextsImages textsImages={intros} />
+                <section>
+                    {/* 4. Lista de bloques texto + imagen.
+                        TextsImages recorre el arreglo y crea un TextImage por cada elemento */}
+                    <TextsImages textsImages={intros} />
+                </section>
+            </main>
 
             {/* 5. Footer */}
             {footer && <Footer {...footer} />}
