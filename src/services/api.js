@@ -3,6 +3,35 @@ import axios from 'axios';
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
 const CURRENT_USER_KEY = 'poe_current_user';
 
+// Decodifica el payload Base64URL de un JWT y comprueba si ya expiró (exp en segundos)
+export function isTokenExpired(token) {
+  if (!token || typeof token !== 'string') return false;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload?.exp !== 'number') return false;
+    return Date.now() >= payload.exp * 1000;
+  } catch {
+    return false;
+  }
+}
+
+// Limpia la sesión expirada y redirige a #login
+export function clearExpiredSession() {
+  const hadSession = Boolean(localStorage.getItem(CURRENT_USER_KEY));
+  localStorage.removeItem(CURRENT_USER_KEY);
+  if (hadSession && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('poe-auth-expired'));
+    if (window.location.hash !== '#login') {
+      window.location.hash = '#login';
+    }
+  }
+}
+
 // Instancia única con la configuración base
 export const api = axios.create({
   baseURL: API_URL,
@@ -10,7 +39,7 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Interceptor de request: adjunta el JWT guardado en localStorage
+// Interceptor de request: adjunta el JWT guardado en localStorage si sigue vigente
 api.interceptors.request.use(
   (config) => {
     const saved = localStorage.getItem(CURRENT_USER_KEY);
@@ -18,6 +47,12 @@ api.interceptors.request.use(
       try {
         const user = JSON.parse(saved);
         if (user?.token) {
+          if (isTokenExpired(user.token)) {
+            clearExpiredSession();
+            const err = new Error('Tu sesión ha expirado. Inicia sesión nuevamente.');
+            err.status = 401;
+            return Promise.reject(err);
+          }
           config.headers = config.headers || {};
           config.headers.Authorization = `Bearer ${user.token}`;
         }
@@ -36,14 +71,7 @@ api.interceptors.response.use(
   (error) => {
     if (error.response) {
       if (error.response.status === 401) {
-        const hadSession = Boolean(localStorage.getItem(CURRENT_USER_KEY));
-        localStorage.removeItem(CURRENT_USER_KEY);
-        if (hadSession && typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('poe-auth-expired'));
-          if (window.location.hash !== '#login') {
-            window.location.hash = '#login';
-          }
-        }
+        clearExpiredSession();
       }
 
       // El backend respondió con 4xx/5xx:

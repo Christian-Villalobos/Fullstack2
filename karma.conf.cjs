@@ -19,7 +19,15 @@ module.exports = function (config) {
           {
             test: /\.jsx?$/,
             exclude: /node_modules/,
-            use: 'babel-loader',
+            use: {
+              loader: 'babel-loader',
+              options: {
+                // Instrumenta src/ para generar métricas reales de cobertura (excluyendo los tests)
+                plugins: [
+                  ['babel-plugin-istanbul', { include: ['src/**/*.js', 'src/**/*.jsx'], exclude: ['src/tests/**'] }],
+                ],
+              },
+            },
           },
           {
             // Permite imports sin extensión ('./auth', './Button') en proyectos "type": "module"
@@ -31,7 +39,16 @@ module.exports = function (config) {
       },
     },
 
-    reporters: ['progress', 'kjhtml'],
+    reporters: ['progress', 'kjhtml', 'coverage'],
+
+    // Genera resumen en consola y reporte navegable en coverage/html/index.html
+    coverageReporter: {
+      dir: 'coverage',
+      reporters: [
+        { type: 'html', subdir: 'html' },
+        { type: 'text-summary' },
+      ],
+    },
 
     browsers: ['ChromeHeadlessCI'],
     customLaunchers: {

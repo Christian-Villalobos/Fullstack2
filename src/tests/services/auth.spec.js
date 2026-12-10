@@ -95,4 +95,15 @@ describe('auth service (Full API)', () => {
       method: 'DELETE',
     }));
   });
+  it('descarta automáticamente la sesión si el JWT está expirado', () => {
+    const expiredPayload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) - 60 }));
+    const expiredJwt = `eyJhbGciOiJIUzI1NiJ9.${expiredPayload}.sig`;
+    localStorage.setItem(
+      'poe_current_user',
+      JSON.stringify({ id: 1, name: 'Ana', role: 'ROLE_USER', token: expiredJwt })
+    );
+
+    expect(getCurrentUser()).toBeNull();
+    expect(localStorage.getItem('poe_current_user')).toBeNull();
+  });
 });

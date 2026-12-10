@@ -11,11 +11,18 @@ export function ShopTemplate({ navbar, titles, products, onAddToCart, footer }) 
             {/* 1. Barra superior */}
             <Navbar {...navbar} />
 
-            {/* 2. Título y subtítulo */}
-            <Texts texts={titles} />
+            {/* Contenido principal */}
+            <main className="main-content">
+                {/* 2. Título y subtítulo */}
+                <section>
+                    <Texts texts={titles} />
+                </section>
 
-            {/* 3. Lista de productos */}
-            <ProductList products={products} onAddToCart={onAddToCart} />
+                {/* 3. Lista de productos */}
+                <section>
+                    <ProductList products={products} onAddToCart={onAddToCart} />
+                </section>
+            </main>
 
             {/* 4. Footer */}
             {footer && <Footer {...footer} />}

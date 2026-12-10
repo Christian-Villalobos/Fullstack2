@@ -11,14 +11,29 @@ export function ContactTemplate({ navbar, titles, form, contactCards, footer }) 
             {/* 1. Barra superior */}
             <Navbar {...navbar} />
 
-            {/* 2. Título y subtítulo */}
-            {titles && <Texts texts={titles} />}
+            {/* Contenido principal */}
+            <main className="main-content">
+                {/* 2. Título y subtítulo */}
+                {titles && (
+                    <section>
+                        <Texts texts={titles} />
+                    </section>
+                )}
 
-            {/* 3. Tarjetas informativas de canales o soporte (opcional) */}
-            {contactCards && <ImageCards items={contactCards} className="contact-cards" />}
+                {/* 3. Tarjetas informativas de canales o soporte (opcional) */}
+                {contactCards && (
+                    <section>
+                        <ImageCards items={contactCards} className="contact-cards" />
+                    </section>
+                )}
 
-            {/* 4. Formulario de contacto */}
-            {form && <Formulario {...form} />}
+                {/* 4. Formulario de contacto */}
+                {form && (
+                    <section>
+                        <Formulario {...form} />
+                    </section>
+                )}
+            </main>
 
             {/* 5. Footer */}
             {footer && <Footer {...footer} />}

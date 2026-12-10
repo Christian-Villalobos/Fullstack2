@@ -34,12 +34,12 @@ export function ProfileTemplate({
             {/* 1. Barra superior */}
             <Navbar {...navbar} />
 
-            <div className="page-content-wrapper">
+            <main className="page-content-wrapper">
                 {/* 2. Título y subtítulo */}
                 {titles && <Texts texts={titles} />}
 
                 {/* 3. Tarjeta con los datos del usuario */}
-                <div className="profile-header-block">
+                <section className="profile-header-block">
                     <ProfileCard user={user} />
 
                     {/* Botones de acción según rol */}
@@ -61,7 +61,7 @@ export function ProfileTemplate({
                             </Button>
                         )}
                     </div>
-                </div>
+                </section>
 
                 {/* 4. HISTORIAL DE ÓRDENES (Para usuarios y admin) */}
                 <OrderList
@@ -81,7 +81,7 @@ export function ProfileTemplate({
 
                 {/* 6. SECCIÓN EXCLUSIVA DE ADMINISTRADOR */}
                 {isAdmin && (
-                    <div className="profile-admin-sections">
+                    <section className="profile-admin-sections">
                         {/* Tabla de usuarios */}
                         <UserList users={users} onDelete={onDeleteUser} />
 
@@ -91,9 +91,9 @@ export function ProfileTemplate({
                             onToggleStatus={onToggleContactStatus}
                             onDeleteMessage={onDeleteContactMessage}
                         />
-                    </div>
+                    </section>
                 )}
-            </div>
+            </main>
 
             {/* 7. Footer */}
             {footer && <Footer {...footer} />}
